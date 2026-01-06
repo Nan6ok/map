@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Mapbox Example</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.0.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.0.0/mapbox-gl.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            width: 100%;
+            height: 500px;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input {
+            width: 300px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4264fb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #3250d1;
+        }
+        .note {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mapbox Integration Example</h1>
+        
+        <div class="input-group">
+            <label for="token-input">Paste your Mapbox Access Token:</label><br>
+            <input type="text" id="token-input" placeholder="pk.eyJ1Ijoi..." value="">
+            <button onclick="initializeMap()">Load Map</button>
+            <div class="note">
+                Get your free token at <a href="https://account.mapbox.com/access-tokens/" target="_blank">Mapbox Account</a>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script>
+        // Global variable to hold the map instance
+        let map = null;
+
+        function initializeMap() {
+            const token = document.getElementById('token-input').value.trim();
+            
+            if (!token) {
+                alert('Please paste your Mapbox access token first!');
+                return;
+            }
+
+            // Set the access token
+            mapboxgl.accessToken = token;
+            
+            // Remove existing map if it exists
+            if (map) {
+                map.remove();
+            }
+
+            // Create and initialize the map
+            map = new mapboxgl.Map({
+                container: 'map',
+                style: 'mapbox://styles/mapbox/streets-v12',
+                center: [-74.5, 40], // Default center (New York)
+                zoom: 9
+            });
+
+            // Add navigation controls
+            map.addControl(new mapboxgl.NavigationControl());
+
+            // Add a marker
+            new mapboxgl.Marker()
+                .setLngLat([-74.5, 40])
+                .addTo(map);
+
+            // Add event listeners
+            map.on('load', function() {
+                console.log('Map loaded successfully!');
+                
+                // Example of a while loop in JavaScript
+                // This loop creates multiple markers
+                let counter = 0;
+                const coordinates = [
+                    [-74.4, 40.1],
+                    [-74.6, 40.2],
+                    [-74.3, 39.9],
+                    [-74.7, 40.3]
+                ];
+                
+                // While loop example
+                while (counter < coordinates.length) {
+                    console.log(`Adding marker ${counter + 1}`);
+                    
+                    new mapboxgl.Marker({ color: '#FF0000' })
+                        .setLngLat(coordinates[counter])
+                        .setPopup(new mapboxgl.Popup().setText(`Marker ${counter + 1}`))
+                        .addTo(map);
+                    
+                    counter++; // Don't forget to increment to avoid infinite loop!
+                }
+                
+                console.log('Finished adding markers');
+            });
+
+            map.on('error', function(e) {
+                console.error('Map error:', e.error);
+                alert('Error loading map. Please check your access token.');
+            });
+        }
+
+        // Optional: Initialize with a sample token if needed
+        // document.getElementById('token-input').value = 'YOUR_TOKEN_HERE';
+    </script>
+</body>
+</html>
